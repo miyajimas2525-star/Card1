@@ -92,7 +92,7 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
           </svg>
-          <span id="drive-status-dot" class="hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-white"></span>
+          <span class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-white"></span>
         </button>
       </div>
     </div>
@@ -187,7 +187,7 @@
           <div class="text-[11px] font-extrabold text-slate-700" id="drawer-block-status">グループ 1（連続 0枚目）</div>
           <div class="text-[10px] text-slate-500 truncate" id="drawer-last-card">直前: なし</div>
         </div>
-        <button id="btn-drawer-sync" class="px-3 py-2 rounded-xl bg-sky-500 text-white text-[11px] font-extrabold shadow-2xs active:scale-95 shrink-0">
+        <button id="btn-drawer-sync" class="px-3.5 py-2 rounded-xl bg-sky-500 text-white text-[11px] font-extrabold shadow-2xs active:scale-95 shrink-0">
           ドライブ送信
         </button>
       </div>
@@ -255,22 +255,20 @@
         </div>
       </div>
 
-      <!-- SUB-VIEW B: GOOGLE DRIVE (GAS WEBHOOK) SYNC & EXPORT -->
+      <!-- SUB-VIEW B: GOOGLE DRIVE ONE-TAP SYNC & EXPORT -->
       <div id="mview-drive" class="hidden flex-1 overflow-y-auto p-3 space-y-3">
-        <div class="p-3 rounded-xl bg-sky-50 border border-sky-200 space-y-2">
+        <div class="p-3 rounded-xl bg-sky-50 border border-sky-200 space-y-2.5">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-black text-sky-900">Googleドライブ連携 (GAS URL)</span>
-            <span id="gas-url-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-600">未設定</span>
+            <span class="text-xs font-black text-sky-900">Googleドライブ バックアップ</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">連携済</span>
           </div>
           <p class="text-[11px] text-sky-800 leading-relaxed">
-            Google Apps ScriptのウェブアプリURLを保存すると、ワンタップでGoogleドライブへJSONバックアップを自動送信できます。
+            ボタンを押すと、現在の記録データをGoogleドライブの専用フォルダへJSON形式で直接保存します。
           </p>
-          <input id="input-gas-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full bg-white border border-sky-300 rounded-xl px-2.5 py-2 text-[11px] font-mono text-slate-700 focus:outline-none focus:border-sky-500" />
-          <div class="grid grid-cols-2 gap-2">
-            <button id="btn-save-gas-url" class="py-2 rounded-xl bg-white border border-sky-300 text-sky-800 text-xs font-extrabold active:scale-95">URLを保存</button>
-            <button id="btn-sync-drive-now" class="py-2 rounded-xl bg-sky-600 text-white text-xs font-extrabold shadow-2xs active:scale-95">ドライブへ送信</button>
-          </div>
-          <div id="sync-status-msg" class="hidden text-[11px] font-bold p-2 rounded-lg bg-white/80 text-slate-700 whitespace-pre-wrap break-all select-text"></div>
+          <button id="btn-sync-drive-now" class="w-full py-2.5 rounded-xl bg-sky-600 text-white text-xs font-extrabold shadow-sm active:scale-95 transition">
+            Googleドライブへ送信する
+          </button>
+          <div id="sync-status-msg" class="hidden text-[11px] font-bold p-2.5 rounded-lg bg-white/80 text-slate-700 whitespace-pre-wrap break-all select-text"></div>
         </div>
 
         <div class="space-y-2 pt-1">
@@ -328,7 +326,8 @@
   <script>
     (() => {
       const STORAGE_KEY = 'aikatsu_encore_userlist_v2';
-      const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbx532hUGN8T-ZCMUzj0nWAxI_slglj1YxTVDd4BSJwbicyPYk6BvQDjKn8TMXnTL_z5/exec?key=aikatsu_2026_secret';
+      // 送信先GAS URL（入力不要・HTML内に直接固定）
+      const GAS_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbx532hUGN8T-ZCMUzj0nWAxI_slglj1YxTVDd4BSJwbicyPYk6BvQDjKn8TMXnTL_z5/exec?key=aikatsu_2026_secret';
 
       const RARITY_BADGE = {
         PR: 'bg-gradient-to-r from-pink-500 to-rose-500 text-white border-pink-400',
@@ -443,7 +442,6 @@
       let state = {
         seriesTitle: 'アイカツ！アンコール1弾 カードリスト',
         seriesPrefix: 'E1',
-        gasWebhookUrl: DEFAULT_GAS_URL,
         lastSyncedAt: '',
         currentFolderId: 'folder_1',
         cards: getUserCardMaster('E1'),
@@ -476,11 +474,6 @@
             const parsed = JSON.parse(raw);
             if (parsed && parsed.folders && Array.isArray(parsed.cards) && parsed.cards.length === 85) {
               state = { ...state, ...parsed };
-              // 古いデプロイURLが保存されていた場合は新しいURLへ自動更新する
-              if (!state.gasWebhookUrl || state.gasWebhookUrl.includes('AKfycbz8t_P6bHsMgvcJTFSOYDVg1gy5mtAH')) {
-                state.gasWebhookUrl = DEFAULT_GAS_URL;
-                saveState();
-              }
             }
           }
         } catch (e) {
@@ -538,18 +531,6 @@
         document.getElementById('comp-text').textContent = `所持: ${ownedTypes} / ${totalCards}種`;
         document.getElementById('comp-percent').textContent = `コンプ率 ${pct}%`;
         document.getElementById('comp-progress-bar').style.width = `${pct}%`;
-
-        const dot = document.getElementById('drive-status-dot');
-        const badge = document.getElementById('gas-url-badge');
-        if (state.gasWebhookUrl && state.gasWebhookUrl.startsWith('http')) {
-          dot.classList.remove('hidden');
-          badge.textContent = '連携設定済';
-          badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700';
-        } else {
-          dot.classList.add('hidden');
-          badge.textContent = '未設定';
-          badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-600';
-        }
       }
 
       function renderCardList() {
@@ -673,12 +654,10 @@
         });
         if (ui.undoStack.length > 50) ui.undoStack.shift();
 
-        // Auto-reset Parallel toggle back to Normal after recording 1 parallel card
         if (ui.isParallel) {
           setParallelMode(false);
         }
 
-        // Clear numeric filter automatically after logging so next 2-digit number can be tapped immediately
         if (/^\d+$/.test(ui.searchQuery.trim())) {
           ui.searchQuery = '';
           document.getElementById('search-input').value = '';
@@ -845,7 +824,6 @@
         return lines.join('\n');
       }
 
-      // ステータス表示欄を更新するヘルパー（モーダル外からの送信でも確認できるようにする）
       function setSyncStatus(text, type = 'info', autoOpenModal = false) {
         const statusEl = document.getElementById('sync-status-msg');
         if (!statusEl) return;
@@ -868,22 +846,8 @@
         }
       }
 
-      // Googleドライブへ送信＆自動エラー診断付き
+      // ボタンひとつでGoogleドライブへ送信＆自動エラー診断付き
       async function syncToGoogleDrive() {
-        let url = (state.gasWebhookUrl || '').trim();
-
-        if (!url || !url.startsWith('http')) {
-          showStealthToast('先に歯車設定からGAS URLを保存してください');
-          setSyncStatus('GAS URLが未設定です。URLを入力して保存してください。', 'error', true);
-          return;
-        }
-
-        // URL末尾に ?key= が無ければ自動付与する
-        if (!url.includes('key=')) {
-          const sep = url.includes('?') ? '&' : '?';
-          url += `${sep}key=aikatsu_2026_secret`;
-        }
-
         const folder = getCurrentFolder();
         const payload = {
           exportedAt: new Date().toISOString(),
@@ -899,26 +863,24 @@
         setSyncStatus('Googleドライブへ送信中...', 'info', false);
 
         try {
-          const res = await fetch(url, {
+          const res = await fetch(GAS_WEBHOOK_URL, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify(payload)
           });
 
           if (!res.ok) {
-            throw new Error(`HTTPエラー (${res.status}): URLやGASの公開設定を確認してください。`);
+            throw new Error(`HTTPエラー (${res.status}): GASの公開設定を確認してください。`);
           }
 
           const result = await res.json();
 
-          // GASの返り値が status: 'success' または status: 'ok' なら成功
           if (result && (result.status === 'success' || result.status === 'ok')) {
             state.lastSyncedAt = result.savedAt || new Date().toLocaleString('ja-JP');
             saveState();
             showStealthToast(`ドライブ保存完了 (${result.fileName})`);
             setSyncStatus(`✅ 保存完了: ${result.fileName}\n送信日時: ${state.lastSyncedAt}`, 'success', false);
           } else {
-            // GAS側で捕捉した業務エラー（合言葉不一致・フォルダID違いなど）
             const gasMsg = (result && result.message) ? result.message : '不明なGASエラー';
             showStealthToast('GAS側エラー（詳細を表示します）');
             setSyncStatus(`⚠️ GAS側エラー:\n${gasMsg}`, 'error', true);
@@ -926,11 +888,10 @@
         } catch (err) {
           console.error('Drive Sync Error:', err);
 
-          // Failed to fetch の場合、自動で doGet を叩いてGAS内部のクラッシュ理由を取得する
           if (err.message && err.message.includes('Failed to fetch')) {
             setSyncStatus('通信エラー検出。GAS側のエラーログを自動照会中...', 'info', true);
             try {
-              const diagRes = await fetch(url, { method: 'GET' });
+              const diagRes = await fetch(GAS_WEBHOOK_URL, { method: 'GET' });
               const diagData = await diagRes.json();
 
               if (diagData && diagData.lastExecution && diagData.lastExecution.result === 'ERROR') {
@@ -949,12 +910,10 @@
                 return;
               }
             } catch (diagErr) {
-              // GETすら通らない場合はURL間違いか公開設定ミス
               showStealthToast('GASサーバーに接続できません');
               setSyncStatus(
                 `❌ 送信失敗: GASに接続できませんでした。\n` +
                 `【確認ポイント】\n` +
-                `・URLの末尾が /exec（または ?key=...）になっているか\n` +
                 `・GASのアクセス権限が「全員」になっているか\n` +
                 `・ネット接続がオフラインになっていないか`,
                 'error',
@@ -1137,7 +1096,6 @@
         const modalManager = document.getElementById('modal-manager');
         document.getElementById('btn-open-manager').addEventListener('click', () => {
           renderBlockLogModal();
-          document.getElementById('input-gas-url').value = state.gasWebhookUrl || '';
           document.getElementById('export-output-box').value = generateCurrentFolderCSV();
           modalManager.classList.remove('hidden');
           modalManager.classList.add('flex');
@@ -1165,7 +1123,6 @@
             });
             if (key === 'logs') renderBlockLogModal();
             if (key === 'drive') {
-              document.getElementById('input-gas-url').value = state.gasWebhookUrl || '';
               document.getElementById('export-output-box').value = generateCurrentFolderCSV();
             }
             if (key === 'cards') renderCardEditorModal();
@@ -1173,20 +1130,7 @@
         });
 
         document.getElementById('btn-modal-undo').addEventListener('click', undoLastAction);
-
-        document.getElementById('btn-save-gas-url').addEventListener('click', () => {
-          state.gasWebhookUrl = document.getElementById('input-gas-url').value.trim();
-          saveState();
-          renderCollectionStats();
-          showStealthToast('Googleドライブ連携URLを保存しました');
-        });
-
-        document.getElementById('btn-sync-drive-now').addEventListener('click', () => {
-          state.gasWebhookUrl = document.getElementById('input-gas-url').value.trim();
-          saveState();
-          renderCollectionStats();
-          syncToGoogleDrive();
-        });
+        document.getElementById('btn-sync-drive-now').addEventListener('click', syncToGoogleDrive);
 
         document.getElementById('btn-export-csv').addEventListener('click', () => {
           const csv = generateCurrentFolderCSV();
