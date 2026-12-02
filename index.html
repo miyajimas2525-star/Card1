@@ -328,6 +328,7 @@
   <script>
     (() => {
       const STORAGE_KEY = 'aikatsu_encore_userlist_v2';
+      const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbx532hUGN8T-ZCMUzj0nWAxI_slglj1YxTVDd4BSJwbicyPYk6BvQDjKn8TMXnTL_z5/exec?key=aikatsu_2026_secret';
 
       const RARITY_BADGE = {
         PR: 'bg-gradient-to-r from-pink-500 to-rose-500 text-white border-pink-400',
@@ -442,7 +443,7 @@
       let state = {
         seriesTitle: 'アイカツ！アンコール1弾 カードリスト',
         seriesPrefix: 'E1',
-        gasWebhookUrl: 'https://script.google.com/macros/s/AKfycbz8t_P6bHsMgvcJTFSOYDVg1gy5mtAH-w9HIfyYIjhG-xDgz-hAA25LfebJujneVjRL/exec?key=aikatsu_2026_secret',
+        gasWebhookUrl: DEFAULT_GAS_URL,
         lastSyncedAt: '',
         currentFolderId: 'folder_1',
         cards: getUserCardMaster('E1'),
@@ -475,6 +476,11 @@
             const parsed = JSON.parse(raw);
             if (parsed && parsed.folders && Array.isArray(parsed.cards) && parsed.cards.length === 85) {
               state = { ...state, ...parsed };
+              // 古いデプロイURLが保存されていた場合は新しいURLへ自動更新する
+              if (!state.gasWebhookUrl || state.gasWebhookUrl.includes('AKfycbz8t_P6bHsMgvcJTFSOYDVg1gy5mtAH')) {
+                state.gasWebhookUrl = DEFAULT_GAS_URL;
+                saveState();
+              }
             }
           }
         } catch (e) {
@@ -851,7 +857,6 @@
           statusEl.className = 'text-[11px] font-bold p-2.5 rounded-lg bg-emerald-100 text-emerald-800 whitespace-pre-wrap break-all select-text';
         } else if (type === 'error') {
           statusEl.className = 'text-[11px] font-bold p-2.5 rounded-lg bg-rose-100 text-rose-800 whitespace-pre-wrap break-all select-text';
-          // エラー時は設定モーダルの「ドライブ同期」タブを自動で開いて詳細を見せる
           if (autoOpenModal) {
             const modalManager = document.getElementById('modal-manager');
             modalManager.classList.remove('hidden');
@@ -865,12 +870,18 @@
 
       // Googleドライブへ送信＆自動エラー診断付き
       async function syncToGoogleDrive() {
-        const url = (state.gasWebhookUrl || '').trim();
+        let url = (state.gasWebhookUrl || '').trim();
 
         if (!url || !url.startsWith('http')) {
           showStealthToast('先に歯車設定からGAS URLを保存してください');
           setSyncStatus('GAS URLが未設定です。URLを入力して保存してください。', 'error', true);
           return;
+        }
+
+        // URL末尾に ?key= が無ければ自動付与する
+        if (!url.includes('key=')) {
+          const sep = url.includes('?') ? '&' : '?';
+          url += `${sep}key=aikatsu_2026_secret`;
         }
 
         const folder = getCurrentFolder();
