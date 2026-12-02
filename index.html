@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -157,7 +158,7 @@
     所持数を更新しました (+1)
   </div>
 
-  <!-- MAIN CARD CHECKLIST (85 Official Cards) -->
+  <!-- MAIN CARD CHECKLIST (85 Cards) -->
   <main id="card-list-container" class="flex-1 px-3 pt-2.5 space-y-1.5">
     <!-- Populated dynamically -->
   </main>
@@ -327,7 +328,7 @@
 
   <script>
     (() => {
-      const STORAGE_KEY = 'aikatsu_encore_official85_logger_v1';
+      const STORAGE_KEY = 'aikatsu_encore_userlist_v2';
 
       const RARITY_BADGE = {
         PR: 'bg-gradient-to-r from-pink-500 to-rose-500 text-white border-pink-400',
@@ -343,124 +344,99 @@
         'ポップ': 'bg-amber-50 text-amber-700 border-amber-200'
       };
 
-      // Official Aikatsu Encore Series 1 (85 cards: E1-01_PR through E1-85_N)
-      function getOfficialCardMaster(prefix = 'E1') {
+      // User-specified Aikatsu Encore Series 1 Card List (E1-01 to E1-85)
+      function getUserCardMaster(prefix = 'E1') {
         const rawList = [
-          // E1-01_PR ~ E1-04_PR
-          { num: '01', rarity: 'PR', type: 'キュート', category: 'トップス', brand: 'Angely Sugar', name: 'オーロラキスキャミソール' },
-          { num: '02', rarity: 'PR', type: 'キュート', category: 'ボトムス', brand: 'Angely Sugar', name: 'オーロラキスドレープスカート' },
-          { num: '03', rarity: 'PR', type: 'キュート', category: 'シューズ', brand: 'Angely Sugar', name: 'オーロラキスバレエシューズ' },
-          { num: '04', rarity: 'PR', type: 'キュート', category: 'アクセサリー', brand: 'Angely Sugar', name: 'オーロラキスリボン' },
-
-          // E1-05_R ~ E1-20_R
-          { num: '05', rarity: 'R', type: 'キュート', category: 'トップス', brand: 'Angely Sugar', name: 'ピンクステージベスト' },
-          { num: '06', rarity: 'R', type: 'キュート', category: 'ボトムス', brand: 'Angely Sugar', name: 'ピンクステージスカート' },
-          { num: '07', rarity: 'R', type: 'キュート', category: 'シューズ', brand: 'Angely Sugar', name: 'ピンクステージシューズ' },
-          { num: '08', rarity: 'R', type: 'クール', category: 'トップス', brand: 'FUTURING GIRL', name: 'ブルーステージブラウス' },
-          { num: '09', rarity: 'R', type: 'クール', category: 'ボトムス', brand: 'FUTURING GIRL', name: 'ブルーステージスカート' },
-          { num: '10', rarity: 'R', type: 'クール', category: 'シューズ', brand: 'FUTURING GIRL', name: 'ブルーステージブーツ' },
-          { num: '11', rarity: 'R', type: 'セクシー', category: 'トップス', brand: 'SPICY AGEHA', name: 'パープルステージキャミ' },
-          { num: '12', rarity: 'R', type: 'セクシー', category: 'ボトムス', brand: 'SPICY AGEHA', name: 'パープルステージスカート' },
-          { num: '13', rarity: 'R', type: 'セクシー', category: 'シューズ', brand: 'SPICY AGEHA', name: 'パープルステージサンダル' },
-          { num: '14', rarity: 'R', type: 'ポップ', category: 'トップス', brand: 'HAPPY RAINBOW', name: 'イエローステージベスト' },
-          { num: '15', rarity: 'R', type: 'ポップ', category: 'ボトムス', brand: 'HAPPY RAINBOW', name: 'イエローステージスカート' },
-          { num: '16', rarity: 'R', type: 'ポップ', category: 'シューズ', brand: 'HAPPY RAINBOW', name: 'イエローステージシューズ' },
-          { num: '17', rarity: 'R', type: 'キュート', category: 'トップス', brand: 'Angely Sugar', name: 'シュガーリボンベビードール' },
-          { num: '18', rarity: 'R', type: 'キュート', category: 'ボトムス', brand: 'Angely Sugar', name: 'シュガーリボンパニエ' },
-          { num: '19', rarity: 'R', type: 'キュート', category: 'シューズ', brand: 'Angely Sugar', name: 'シュガーリボンブーツ' },
-          { num: '20', rarity: 'R', type: 'キュート', category: 'アクセサリー', brand: 'Angely Sugar', name: 'シュガーリボンカチューシャ' },
-
-          // E1-21_N ~ E1-29_N
-          { num: '21', rarity: 'N', type: 'キュート', category: 'トップス', brand: 'Angely Sugar', name: 'スイートレストランシャツ' },
-          { num: '22', rarity: 'N', type: 'キュート', category: 'ボトムス', brand: 'Angely Sugar', name: 'スイートレストランスカート' },
-          { num: '23', rarity: 'N', type: 'キュート', category: 'シューズ', brand: 'Angely Sugar', name: 'スイートレストランシューズ' },
-          { num: '24', rarity: 'N', type: 'クール', category: 'トップス', brand: 'FUTURING GIRL', name: 'コスモショータイムジャケット' },
-          { num: '25', rarity: 'N', type: 'クール', category: 'ボトムス', brand: 'FUTURING GIRL', name: 'コスモショータイムパンツ' },
-          { num: '26', rarity: 'N', type: 'クール', category: 'シューズ', brand: 'FUTURING GIRL', name: 'コスモショータイムブーツ' },
-          { num: '27', rarity: 'N', type: 'セクシー', category: 'トップス', brand: 'SPICY AGEHA', name: 'アゲハレッドコルセット' },
-          { num: '28', rarity: 'N', type: 'セクシー', category: 'ボトムス', brand: 'SPICY AGEHA', name: 'アゲハレッドスカート' },
-          { num: '29', rarity: 'N', type: 'セクシー', category: 'シューズ', brand: 'SPICY AGEHA', name: 'アゲハレッドミュール' },
-
-          // E1-30_ER ~ E1-32_ER
-          { num: '30', rarity: 'ER', type: 'キュート', category: 'トップス＆ボトムス', brand: 'Angely Sugar', name: 'アンコールメモリアルドレス(キュート)' },
-          { num: '31', rarity: 'ER', type: 'クール', category: 'トップス＆ボトムス', brand: 'FUTURING GIRL', name: 'アンコールメモリアルドレス(クール)' },
-          { num: '32', rarity: 'ER', type: 'セクシー', category: 'トップス＆ボトムス', brand: 'SPICY AGEHA', name: 'アンコールメモリアルドレス(セクシー)' },
-
-          // E1-33_PR ~ E1-36_PR
-          { num: '33', rarity: 'PR', type: 'クール', category: 'トップス', brand: 'FUTURING GIRL', name: '天の川コズミックショルダー' },
-          { num: '34', rarity: 'PR', type: 'クール', category: 'ボトムス', brand: 'FUTURING GIRL', name: '天の川コズミックスカート' },
-          { num: '35', rarity: 'PR', type: 'クール', category: 'シューズ', brand: 'FUTURING GIRL', name: '天の川コズミックブーツ' },
-          { num: '36', rarity: 'PR', type: 'クール', category: 'アクセサリー', brand: 'FUTURING GIRL', name: '天の川コズミックカチューシャ' },
-
-          // E1-37_R ~ E1-40_R
-          { num: '37', rarity: 'R', type: 'クール', category: 'トップス', brand: 'FUTURING GIRL', name: 'プリズムサイバーグラフィック' },
-          { num: '38', rarity: 'R', type: 'クール', category: 'ボトムス', brand: 'FUTURING GIRL', name: 'プリズムサイバースカート' },
-          { num: '39', rarity: 'R', type: 'クール', category: 'シューズ', brand: 'FUTURING GIRL', name: 'プリズムサイバーブーツ' },
-          { num: '40', rarity: 'R', type: 'クール', category: 'アクセサリー', brand: 'FUTURING GIRL', name: 'プリズムサイバーヘッドホン' },
-
-          // E1-41_N ~ E1-49_N
-          { num: '41', rarity: 'N', type: 'ポップ', category: 'トップス', brand: 'HAPPY RAINBOW', name: 'カラフルドットパーカー' },
-          { num: '42', rarity: 'N', type: 'ポップ', category: 'ボトムス', brand: 'HAPPY RAINBOW', name: 'カラフルドットサロペット' },
-          { num: '43', rarity: 'N', type: 'ポップ', category: 'シューズ', brand: 'HAPPY RAINBOW', name: 'カラフルドットスニーカー' },
-          { num: '44', rarity: 'N', type: 'キュート', category: 'トップス', brand: 'AURORA FANTASY', name: 'グリーンステージブラウス' },
-          { num: '45', rarity: 'N', type: 'キュート', category: 'ボトムス', brand: 'AURORA FANTASY', name: 'グリーンステージスカート' },
-          { num: '46', rarity: 'N', type: 'キュート', category: 'シューズ', brand: 'AURORA FANTASY', name: 'グリーンステージシューズ' },
-          { num: '47', rarity: 'N', type: 'クール', category: 'トップス', brand: 'LoLi GoThiC', name: 'ゴシックストライプシャツ' },
-          { num: '48', rarity: 'N', type: 'クール', category: 'ボトムス', brand: 'LoLi GoThiC', name: 'ゴシックストライプスカート' },
-          { num: '49', rarity: 'N', type: 'クール', category: 'シューズ', brand: 'LoLi GoThiC', name: 'ゴシックストライプブーツ' },
-
-          // E1-50_ER
-          { num: '50', rarity: 'ER', type: 'ポップ', category: 'トップス＆ボトムス', brand: 'HAPPY RAINBOW', name: 'アンコールメモリアルドレス(ポップ)' },
-
-          // E1-51_PR ~ E1-52_PR
-          { num: '51', rarity: 'PR', type: 'セクシー', category: 'トップス', brand: 'SPICY AGEHA', name: 'ローズボンボントップス' },
-          { num: '52', rarity: 'PR', type: 'セクシー', category: 'ボトムス', brand: 'SPICY AGEHA', name: 'ローズボンボンスカート' },
-
-          // E1-53_R ~ E1-59_R
-          { num: '53', rarity: 'R', type: 'セクシー', category: 'シューズ', brand: 'SPICY AGEHA', name: 'ローズボンボンブーツ' },
-          { num: '54', rarity: 'R', type: 'セクシー', category: 'アクセサリー', brand: 'SPICY AGEHA', name: 'ローズボンボンヘアコサージュ' },
-          { num: '55', rarity: 'R', type: 'ポップ', category: 'トップス', brand: 'HAPPY RAINBOW', name: 'トロピカルバスケットワンピ' },
-          { num: '56', rarity: 'R', type: 'ポップ', category: 'シューズ', brand: 'HAPPY RAINBOW', name: 'トロピカルバスケットシューズ' },
-          { num: '57', rarity: 'R', type: 'ポップ', category: 'アクセサリー', brand: 'HAPPY RAINBOW', name: 'トロピカルバスケットカチューシャ' },
-          { num: '58', rarity: 'R', type: 'クール', category: 'トップス', brand: 'LoLi GoThiC', name: 'ゴスマジックシャツ' },
-          { num: '59', rarity: 'R', type: 'クール', category: 'ボトムス', brand: 'LoLi GoThiC', name: 'ゴスマジックパニエ' },
-
-          // E1-60_N ~ E1-70_N
-          { num: '60', rarity: 'N', type: 'キュート', category: 'トップス', brand: 'Angely Sugar', name: 'スターライト学園制服' },
-          { num: '61', rarity: 'N', type: 'キュート', category: 'ボトムス', brand: 'Angely Sugar', name: 'スターライト学園スカート' },
-          { num: '62', rarity: 'N', type: 'キュート', category: 'シューズ', brand: 'Angely Sugar', name: 'スターライト学園ローファー' },
-          { num: '63', rarity: 'N', type: 'クール', category: 'トップス', brand: 'FUTURING GIRL', name: 'クールエンブレムジャケット' },
-          { num: '64', rarity: 'N', type: 'クール', category: 'ボトムス', brand: 'FUTURING GIRL', name: 'クールエンブレムスカート' },
-          { num: '65', rarity: 'N', type: 'クール', category: 'シューズ', brand: 'FUTURING GIRL', name: 'クールエンブレムブーツ' },
-          { num: '66', rarity: 'N', type: 'セクシー', category: 'トップス', brand: 'SPICY AGEHA', name: 'バタフライフリルキャミ' },
-          { num: '67', rarity: 'N', type: 'セクシー', category: 'ボトムス', brand: 'SPICY AGEHA', name: 'バタフライフリルスカート' },
-          { num: '68', rarity: 'N', type: 'セクシー', category: 'シューズ', brand: 'SPICY AGEHA', name: 'バタフライフリルサンダル' },
-          { num: '69', rarity: 'N', type: 'ポップ', category: 'トップス', brand: 'HAPPY RAINBOW', name: 'ハッピーレインボーTシャツ' },
-          { num: '70', rarity: 'N', type: 'ポップ', category: 'ボトムス', brand: 'HAPPY RAINBOW', name: 'ハッピーレインボーデニム' },
-
-          // E1-71_PR ~ E1-82_PR
-          { num: '71', rarity: 'PR', type: 'ポップ', category: 'トップス', brand: 'HAPPY RAINBOW', name: 'ピエロカーニバルトップス' },
-          { num: '72', rarity: 'PR', type: 'ポップ', category: 'ボトムス', brand: 'HAPPY RAINBOW', name: 'ピエロカーニバルスカート' },
-          { num: '73', rarity: 'PR', type: 'ポップ', category: 'シューズ', brand: 'HAPPY RAINBOW', name: 'ピエロカーニバルシューズ' },
-          { num: '74', rarity: 'PR', type: 'ポップ', category: 'アクセサリー', brand: 'HAPPY RAINBOW', name: 'ピエロカーニバルミニハット' },
-          { num: '75', rarity: 'PR', type: 'クール', category: 'トップス', brand: 'LoLi GoThiC', name: 'ゴスマジックシャツ(アンコール)' },
-          { num: '76', rarity: 'PR', type: 'クール', category: 'ボトムス', brand: 'LoLi GoThiC', name: 'ゴスマジックパニエ(アンコール)' },
-          { num: '77', rarity: 'PR', type: 'クール', category: 'シューズ', brand: 'LoLi GoThiC', name: 'ゴスマジックシューズ' },
-          { num: '78', rarity: 'PR', type: 'クール', category: 'アクセサリー', brand: 'LoLi GoThiC', name: 'ゴスマジックミニハット' },
-          { num: '79', rarity: 'PR', type: 'キュート', category: 'トップス', brand: 'AURORA FANTASY', name: 'ブルーミングトップス' },
-          { num: '80', rarity: 'PR', type: 'キュート', category: 'ボトムス', brand: 'AURORA FANTASY', name: 'ブルーミングスカート' },
-          { num: '81', rarity: 'PR', type: 'キュート', category: 'シューズ', brand: 'AURORA FANTASY', name: 'ブルーミングサンダル' },
-          { num: '82', rarity: 'PR', type: 'キュート', category: 'アクセサリー', brand: 'AURORA FANTASY', name: 'ブルーミングフラワーカチューシャ' },
-
-          // E1-83_N ~ E1-85_N
-          { num: '83', rarity: 'N', type: 'キュート', category: 'シューズ', brand: 'AURORA FANTASY', name: 'フェアリーガーデンシューズ' },
-          { num: '84', rarity: 'N', type: 'セクシー', category: 'シューズ', brand: 'LOVE QUEEN', name: 'ロイヤルムーンサンダル' },
-          { num: '85', rarity: 'N', type: 'ポップ', category: 'シューズ', brand: 'MAGICAL TOY', name: 'マジカルトイハイカット' }
+          { num: '01', rarity: 'PR', type: 'キュート', name: 'オーロラキスキャミソール' },
+          { num: '02', rarity: 'PR', type: 'キュート', name: 'オーロラキスドレープスカート' },
+          { num: '03', rarity: 'PR', type: 'キュート', name: 'オーロラキスバレエシューズ' },
+          { num: '04', rarity: 'PR', type: 'キュート', name: 'オーロラキスリボン' },
+          { num: '05', rarity: 'R', type: 'キュート', name: 'アイスブルーフリルキャミソール' },
+          { num: '06', rarity: 'R', type: 'キュート', name: 'アイスブルーフリルパニエ' },
+          { num: '07', rarity: 'R', type: 'キュート', name: 'アイスブルーシューズ' },
+          { num: '08', rarity: 'R', type: 'キュート', name: 'ジュエルつきパープルリボン' },
+          { num: '09', rarity: 'R', type: 'キュート', name: '小花柄イエローワンピ' },
+          { num: '10', rarity: 'R', type: 'キュート', name: 'ドリーミースタートップス' },
+          { num: '11', rarity: 'R', type: 'キュート', name: 'ドリーミースタースカート' },
+          { num: '12', rarity: 'R', type: 'キュート', name: 'ドリーミースターパンプス' },
+          { num: '13', rarity: 'R', type: 'キュート', name: 'チャーミーリボントップス' },
+          { num: '14', rarity: 'R', type: 'キュート', name: 'チャーミーリボンスカート' },
+          { num: '15', rarity: 'R', type: 'キュート', name: 'チャーミーリボンサンダル' },
+          { num: '16', rarity: 'R', type: 'キュート', name: 'チャーミーリボンアクセ' },
+          { num: '17', rarity: 'R', type: 'キュート', name: 'クリアネスイエロートップス' },
+          { num: '18', rarity: 'R', type: 'キュート', name: 'クリアネスイエロースカート' },
+          { num: '19', rarity: 'R', type: 'キュート', name: 'クリアネスイエローシューズ（※名称推定）' },
+          { num: '20', rarity: 'R', type: 'キュート', name: 'クリアネスイエローアクセ' },
+          { num: '21', rarity: 'N', type: 'キュート', name: 'ピンクステージベスト' },
+          { num: '22', rarity: 'N', type: 'キュート', name: 'ピンクステージスカート' },
+          { num: '23', rarity: 'N', type: 'キュート', name: 'ピンクステージシューズ' },
+          { num: '24', rarity: 'N', type: 'キュート', name: 'パフスリーブレモンカラーボレロ' },
+          { num: '25', rarity: 'N', type: 'キュート', name: 'ラベンダーフリルスカート' },
+          { num: '26', rarity: 'N', type: 'キュート', name: 'イエロー編み上げブーツ' },
+          { num: '27', rarity: 'N', type: 'キュート', name: 'ピンクブロッサムトップス（※名称推定）' },
+          { num: '28', rarity: 'N', type: 'キュート', name: 'ピンクブロッサムスカート' },
+          { num: '29', rarity: 'N', type: 'キュート', name: 'ピンクブロッサムブーツ' },
+          { num: '30', rarity: 'ER', type: 'キュート', name: 'オデットスワン' },
+          { num: '31', rarity: 'ER', type: 'キュート', name: 'リルリボンストーリー' },
+          { num: '32', rarity: 'ER', type: 'キュート', name: 'オーロラペガサス' },
+          { num: '33', rarity: 'PR', type: 'クール', name: '天の川コズミックコーデ PR (E1-33)' },
+          { num: '34', rarity: 'PR', type: 'クール', name: '天の川コズミックコーデ PR (E1-34)' },
+          { num: '35', rarity: 'PR', type: 'クール', name: '天の川コズミックコーデ PR (E1-35)' },
+          { num: '36', rarity: 'PR', type: 'クール', name: '天の川コズミックコーデ PR (E1-36)' },
+          { num: '37', rarity: 'R', type: 'クール', name: 'クール系R (E1-37)' },
+          { num: '38', rarity: 'R', type: 'クール', name: 'クール系R (E1-38)' },
+          { num: '39', rarity: 'R', type: 'クール', name: 'クール系R (E1-39)' },
+          { num: '40', rarity: 'R', type: 'クール', name: 'ブラックフューチャーブーツ' },
+          { num: '41', rarity: 'N', type: 'クール', name: 'ブルーステージブラウス' },
+          { num: '42', rarity: 'N', type: 'クール', name: 'ブルーステージスカート' },
+          { num: '43', rarity: 'N', type: 'クール', name: 'クール系N (E1-43)' },
+          { num: '44', rarity: 'N', type: 'クール', name: 'クール系N (E1-44)' },
+          { num: '45', rarity: 'N', type: 'クール', name: 'クール系N (E1-45)' },
+          { num: '46', rarity: 'N', type: 'クール', name: 'クール系N (E1-46)' },
+          { num: '47', rarity: 'N', type: 'クール', name: 'ネイビーブロッサムトップス' },
+          { num: '48', rarity: 'N', type: 'クール', name: 'クール系N (E1-48)' },
+          { num: '49', rarity: 'N', type: 'クール', name: 'クール系N (E1-49)' },
+          { num: '50', rarity: 'ER', type: 'クール', name: 'ドリームエミネンス' },
+          { num: '51', rarity: 'PR', type: 'セクシー', name: 'セクシー系PR (E1-51)' },
+          { num: '52', rarity: 'PR', type: 'セクシー', name: 'セクシー系PR (E1-52)' },
+          { num: '53', rarity: 'R', type: 'セクシー', name: 'セクシー／ポップ系R (E1-53)' },
+          { num: '54', rarity: 'R', type: 'セクシー', name: 'セクシー／ポップ系R (E1-54)' },
+          { num: '55', rarity: 'R', type: 'セクシー', name: 'セクシー／ポップ系R (E1-55)' },
+          { num: '56', rarity: 'R', type: 'ポップ', name: 'セクシー／ポップ系R (E1-56)' },
+          { num: '57', rarity: 'R', type: 'ポップ', name: 'セクシー／ポップ系R (E1-57)' },
+          { num: '58', rarity: 'R', type: 'ポップ', name: 'セクシー／ポップ系R (E1-58)' },
+          { num: '59', rarity: 'R', type: 'ポップ', name: 'セクシー／ポップ系R (E1-59)' },
+          { num: '60', rarity: 'N', type: 'セクシー', name: 'セクシー／ポップ系N (E1-60)' },
+          { num: '61', rarity: 'N', type: 'セクシー', name: 'セクシー／ポップ系N (E1-61)' },
+          { num: '62', rarity: 'N', type: 'セクシー', name: 'セクシー／ポップ系N (E1-62)' },
+          { num: '63', rarity: 'N', type: 'セクシー', name: 'セクシー／ポップ系N (E1-63)' },
+          { num: '64', rarity: 'N', type: 'セクシー', name: 'セクシー／ポップ系N (E1-64)' },
+          { num: '65', rarity: 'N', type: 'ポップ', name: 'セクシー／ポップ系N (E1-65)' },
+          { num: '66', rarity: 'N', type: 'ポップ', name: 'セクシー／ポップ系N (E1-66)' },
+          { num: '67', rarity: 'N', type: 'ポップ', name: 'セクシー／ポップ系N (E1-67)' },
+          { num: '68', rarity: 'N', type: 'ポップ', name: 'セクシー／ポップ系N (E1-68)' },
+          { num: '69', rarity: 'N', type: 'ポップ', name: 'セクシー／ポップ系N (E1-69)' },
+          { num: '70', rarity: 'N', type: 'ポップ', name: 'パープルブロッサムブーツ' },
+          { num: '71', rarity: 'PR', type: 'ポップ', name: 'サンシャインスターウェイトップス（※名称推定）' },
+          { num: '72', rarity: 'PR', type: 'ポップ', name: 'サンシャインスターウェイスカート' },
+          { num: '73', rarity: 'PR', type: 'ポップ', name: 'サンシャインスターウェイシューズ（※名称推定）' },
+          { num: '74', rarity: 'PR', type: 'ポップ', name: 'サンシャインスターウェイカチューシャ（※名称推定）' },
+          { num: '75', rarity: 'PR', type: 'ポップ', name: 'サンライズスターウェイトップス' },
+          { num: '76', rarity: 'PR', type: 'ポップ', name: 'サンライズスターウェイスカート' },
+          { num: '77', rarity: 'PR', type: 'ポップ', name: 'サンライズスターウェイシューズ（※名称推定）' },
+          { num: '78', rarity: 'PR', type: 'ポップ', name: 'サンライズスターウェイカチューシャ（※名称推定）' },
+          { num: '79', rarity: 'PR', type: 'ポップ', name: 'サンセットスターウェイトップス' },
+          { num: '80', rarity: 'PR', type: 'ポップ', name: 'サンセットスターウェイスカート（※名称推定）' },
+          { num: '81', rarity: 'PR', type: 'ポップ', name: 'サンセットスターウェイシューズ／カチューシャ PR（※名称推定）' },
+          { num: '82', rarity: 'PR', type: 'セクシー', name: 'レジェンダリールージュ PR（※名称推定）' },
+          { num: '83', rarity: 'N', type: 'ポップ', name: 'イエローブロッサムトップス' },
+          { num: '84', rarity: 'N', type: 'ポップ', name: 'イエローブロッサムスカート（※名称推定）' },
+          { num: '85', rarity: 'N', type: 'ポップ', name: 'イエローブロッサムブーツ' }
         ];
 
         return rawList.map(item => ({
           ...item,
-          id: `${prefix}-${item.num}_${item.rarity}`
+          id: `${prefix}-${item.num}`
         }));
       }
 
@@ -470,7 +446,7 @@
         gasWebhookUrl: '',
         lastSyncedAt: '',
         currentFolderId: 'folder_1',
-        cards: getOfficialCardMaster('E1'),
+        cards: getUserCardMaster('E1'),
         ownedCounts: {},
         folders: {
           folder_1: {
@@ -580,7 +556,7 @@
           if (ui.typeFilter !== 'ALL' && card.type !== ui.typeFilter) return false;
           if (q) {
             const matchNum = card.num.includes(q) || card.id.toLowerCase().includes(q);
-            const matchText = card.name.toLowerCase().includes(q) || card.brand.toLowerCase().includes(q);
+            const matchText = card.name.toLowerCase().includes(q);
             return matchNum || matchText;
           }
           return true;
@@ -603,16 +579,17 @@
           return `
             <div data-card-id="${card.id}" class="card-item-row flex items-center justify-between gap-2 px-3 py-2.5 rounded-2xl bg-white border ${isOwned ? 'border-pink-200 shadow-[0_2px_8px_rgba(236,72,153,0.05)]' : 'border-slate-100'} active:scale-[0.99] transition cursor-pointer">
               <div class="flex items-center gap-2.5 min-w-0">
-                <div class="flex flex-col items-center justify-center w-16 shrink-0">
-                  <span class="text-[10px] font-mono font-bold text-slate-500">${card.id}</span>
+                <div class="flex flex-col items-center justify-center w-14 shrink-0">
+                  <span class="text-[11px] font-mono font-extrabold text-slate-600">${card.id}</span>
                   <div class="flex items-center gap-1 mt-0.5">
                     <span class="px-1.5 py-0.2 rounded text-[10px] font-black border ${badgeClass}">${card.rarity}</span>
-                    <span class="px-1.5 py-0.2 rounded text-[9px] font-bold border ${typeClass}">${card.type.slice(0, 2)}</span>
                   </div>
                 </div>
                 <div class="min-w-0">
-                  <div class="text-xs font-bold text-slate-800 truncate">${escapeHtml(card.name)}</div>
-                  <div class="text-[10px] font-medium text-slate-400 truncate">${escapeHtml(card.category)} ・ ${escapeHtml(card.brand)}</div>
+                  <div class="text-xs font-bold text-slate-800 leading-snug break-words">${escapeHtml(card.name)}</div>
+                  <div class="mt-0.5 flex items-center gap-1">
+                    <span class="px-1.5 py-0.2 rounded text-[9px] font-bold border ${typeClass}">${card.type}</span>
+                  </div>
                 </div>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
@@ -640,7 +617,7 @@
         if (streakCount > 0) {
           const lastItem = activeBlock.items[streakCount - 1];
           const pTag = lastItem.variant === 'parallel' ? ' [パラレル]' : '';
-          lastEl.textContent = `直前: ${lastItem.cardId}${pTag} (${lastItem.name})`;
+          lastEl.textContent = `直前: ${lastItem.cardId} (${lastItem.rarity})${pTag} ${lastItem.name}`;
         } else {
           lastEl.textContent = '直前: 区切り直後（未入力）';
         }
@@ -711,7 +688,7 @@
 
         if (navigator.vibrate) navigator.vibrate(20);
         const vLabel = variant === 'parallel' ? '【パラレル】' : '';
-        showStealthToast(`${card.id}${vLabel} 所持 +1（G${activeBlock.blockId}-${seqInBlock}）`);
+        showStealthToast(`${card.id} (${card.rarity})${vLabel} 所持 +1（G${activeBlock.blockId}-${seqInBlock}）`);
       }
 
       function setParallelMode(isPar) {
@@ -841,7 +818,7 @@
         const listEl = document.getElementById('card-editor-list');
         listEl.innerHTML = state.cards.map((c, idx) => `
           <div class="flex items-center gap-1.5 bg-slate-50 p-2 rounded-xl border border-slate-200">
-            <span class="font-mono text-[10px] font-bold text-slate-500 w-16 shrink-0">${c.id}</span>
+            <span class="font-mono text-[11px] font-bold text-slate-600 w-12 shrink-0">${c.id}</span>
             <select data-edit-rarity="${idx}" class="bg-white border border-slate-200 rounded-lg px-1 py-1 text-[11px] font-bold text-slate-700">
               ${['PR', 'ER', 'R', 'N'].map(r => `<option value="${r}" ${c.rarity === r ? 'selected' : ''}>${r}</option>`).join('')}
             </select>
@@ -925,7 +902,7 @@
           ? 'アイカツ！アンコール2弾 カードリスト'
           : 'アイカツ！アンコール1弾 カードリスト';
         state.cards.forEach(c => {
-          c.id = `${prefix}-${c.num}_${c.rarity}`;
+          c.id = `${prefix}-${c.num}`;
         });
         saveState();
         renderCollectionStats();
@@ -1187,7 +1164,6 @@
           if (e.target.dataset.editRarity !== undefined) {
             const idx = Number(e.target.dataset.editRarity);
             state.cards[idx].rarity = e.target.value;
-            state.cards[idx].id = `${state.seriesPrefix}-${state.cards[idx].num}_${state.cards[idx].rarity}`;
             saveState();
             renderCardList();
           }
@@ -1223,3 +1199,7 @@
   </script>
 </body>
 </html>
+
+                        
+                            
+                  
