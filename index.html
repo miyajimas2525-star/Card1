@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -271,7 +270,7 @@
             <button id="btn-save-gas-url" class="py-2 rounded-xl bg-white border border-sky-300 text-sky-800 text-xs font-extrabold active:scale-95">URLを保存</button>
             <button id="btn-sync-drive-now" class="py-2 rounded-xl bg-sky-600 text-white text-xs font-extrabold shadow-2xs active:scale-95">ドライブへ送信</button>
           </div>
-          <div id="sync-status-msg" class="hidden text-[11px] font-bold p-2 rounded-lg bg-white/80 text-slate-700"></div>
+          <div id="sync-status-msg" class="hidden text-[11px] font-bold p-2 rounded-lg bg-white/80 text-slate-700 whitespace-pre-wrap break-all select-text"></div>
         </div>
 
         <div class="space-y-2 pt-1">
@@ -519,7 +518,7 @@
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => {
           el.classList.add('opacity-0');
-        }, 1400);
+        }, 1800);
       }
 
       function renderCollectionStats() {
@@ -840,12 +839,37 @@
         return lines.join('\n');
       }
 
+      // ステータス表示欄を更新するヘルパー（モーダル外からの送信でも確認できるようにする）
+      function setSyncStatus(text, type = 'info', autoOpenModal = false) {
+        const statusEl = document.getElementById('sync-status-msg');
+        if (!statusEl) return;
+
+        statusEl.classList.remove('hidden');
+        statusEl.textContent = text;
+
+        if (type === 'success') {
+          statusEl.className = 'text-[11px] font-bold p-2.5 rounded-lg bg-emerald-100 text-emerald-800 whitespace-pre-wrap break-all select-text';
+        } else if (type === 'error') {
+          statusEl.className = 'text-[11px] font-bold p-2.5 rounded-lg bg-rose-100 text-rose-800 whitespace-pre-wrap break-all select-text';
+          // エラー時は設定モーダルの「ドライブ同期」タブを自動で開いて詳細を見せる
+          if (autoOpenModal) {
+            const modalManager = document.getElementById('modal-manager');
+            modalManager.classList.remove('hidden');
+            modalManager.classList.add('flex');
+            document.getElementById('mtab-drive').click();
+          }
+        } else {
+          statusEl.className = 'text-[11px] font-bold p-2.5 rounded-lg bg-sky-100 text-sky-800 whitespace-pre-wrap break-all select-text';
+        }
+      }
+
+      // Googleドライブへ送信＆自動エラー診断付き
       async function syncToGoogleDrive() {
         const url = (state.gasWebhookUrl || '').trim();
-        const statusEl = document.getElementById('sync-status-msg');
 
         if (!url || !url.startsWith('http')) {
           showStealthToast('先に歯車設定からGAS URLを保存してください');
+          setSyncStatus('GAS URLが未設定です。URLを入力して保存してください。', 'error', true);
           return;
         }
 
@@ -861,11 +885,7 @@
         };
 
         showStealthToast('Googleドライブへ送信中...');
-        if (statusEl) {
-          statusEl.classList.remove('hidden');
-          statusEl.textContent = '送信中...';
-          statusEl.className = 'text-[11px] font-bold p-2 rounded-lg bg-sky-100 text-sky-800';
-        }
+        setSyncStatus('Googleドライブへ送信中...', 'info', false);
 
         try {
           const res = await fetch(url, {
@@ -874,25 +894,67 @@
             body: JSON.stringify(payload)
           });
 
+          if (!res.ok) {
+            throw new Error(`HTTPエラー (${res.status}): URLやGASの公開設定を確認してください。`);
+          }
+
           const result = await res.json();
-          if (result && result.status === 'ok') {
-            state.lastSyncedAt = result.savedAt || new Date().toLocaleString();
+
+          // GASの返り値が status: 'success' または status: 'ok' なら成功
+          if (result && (result.status === 'success' || result.status === 'ok')) {
+            state.lastSyncedAt = result.savedAt || new Date().toLocaleString('ja-JP');
             saveState();
             showStealthToast(`ドライブ保存完了 (${result.fileName})`);
-            if (statusEl) {
-              statusEl.textContent = `保存完了: ${result.fileName} (${state.lastSyncedAt})`;
-              statusEl.className = 'text-[11px] font-bold p-2 rounded-lg bg-emerald-100 text-emerald-800';
-            }
+            setSyncStatus(`✅ 保存完了: ${result.fileName}\n送信日時: ${state.lastSyncedAt}`, 'success', false);
           } else {
-            throw new Error(result.message || 'Unknown GAS error');
+            // GAS側で捕捉した業務エラー（合言葉不一致・フォルダID違いなど）
+            const gasMsg = (result && result.message) ? result.message : '不明なGASエラー';
+            showStealthToast('GAS側エラー（詳細を表示します）');
+            setSyncStatus(`⚠️ GAS側エラー:\n${gasMsg}`, 'error', true);
           }
         } catch (err) {
           console.error('Drive Sync Error:', err);
-          showStealthToast('送信エラー（URLや公開設定を確認）');
-          if (statusEl) {
-            statusEl.textContent = `送信失敗: ${err.message}`;
-            statusEl.className = 'text-[11px] font-bold p-2 rounded-lg bg-rose-100 text-rose-800';
+
+          // Failed to fetch の場合、自動で doGet を叩いてGAS内部のクラッシュ理由を取得する
+          if (err.message && err.message.includes('Failed to fetch')) {
+            setSyncStatus('通信エラー検出。GAS側のエラーログを自動照会中...', 'info', true);
+            try {
+              const diagRes = await fetch(url, { method: 'GET' });
+              const diagData = await diagRes.json();
+
+              if (diagData && diagData.lastExecution && diagData.lastExecution.result === 'ERROR') {
+                showStealthToast('GAS内部エラーを検出しました');
+                setSyncStatus(
+                  `❌ 送信失敗（GAS内部エラー）\n` +
+                  `発生時刻: ${diagData.lastExecution.time}\n` +
+                  `詳細: ${diagData.lastExecution.detail}`,
+                  'error',
+                  true
+                );
+                return;
+              } else if (diagData && diagData.status === 'error') {
+                showStealthToast('GAS設定エラーを検出しました');
+                setSyncStatus(`❌ GAS設定エラー:\n${diagData.message}`, 'error', true);
+                return;
+              }
+            } catch (diagErr) {
+              // GETすら通らない場合はURL間違いか公開設定ミス
+              showStealthToast('GASサーバーに接続できません');
+              setSyncStatus(
+                `❌ 送信失敗: GASに接続できませんでした。\n` +
+                `【確認ポイント】\n` +
+                `・URLの末尾が /exec（または ?key=...）になっているか\n` +
+                `・GASのアクセス権限が「全員」になっているか\n` +
+                `・ネット接続がオフラインになっていないか`,
+                'error',
+                true
+              );
+              return;
+            }
           }
+
+          showStealthToast('送信エラー（詳細を確認してください）');
+          setSyncStatus(`❌ 送信失敗: ${err.message}`, 'error', true);
         }
       }
 
@@ -1199,7 +1261,3 @@
   </script>
 </body>
 </html>
-
-                        
-                            
-                  
