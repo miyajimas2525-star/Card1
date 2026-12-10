@@ -76,7 +76,7 @@
         <div class="min-w-0">
           <h1 id="app-main-title" class="text-[13px] font-black tracking-tight text-slate-800 truncate">アイカツ！アンコール2弾 カードリスト</h1>
           <div class="flex items-center gap-2 text-[11px] text-aikatsu-muted font-medium">
-            <span id="comp-text">所持: 0 / 85種</span>
+            <span id="comp-text">所持: 0 / 99種</span>
             <span class="text-pink-500 font-bold" id="comp-percent">コンプ率 0%</span>
           </div>
         </div>
@@ -120,6 +120,12 @@
         </div>
       </div>
 
+      <!-- Parallel Mode Banner (Shown only when Parallel mode is active) -->
+      <div id="parallel-mode-banner" class="hidden px-2.5 py-1 rounded-xl bg-gradient-to-r from-amber-50 to-pink-50 border border-amber-200 text-[11px] font-extrabold text-amber-900 flex items-center justify-between">
+        <span>✨ パラレル対象（14種）を表示中</span>
+        <button id="btn-exit-parallel" class="text-[10px] font-bold text-pink-600 underline">通常に戻す</button>
+      </div>
+
       <!-- Compact 1-9, 0, Clear Quick Number Filter Bar -->
       <div id="quick-numpad" class="grid grid-cols-11 gap-1">
         <button data-num="1" class="num-filter-btn py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-700 active:bg-pink-100 active:border-pink-300 transition">1</button>
@@ -153,11 +159,11 @@
   </header>
 
   <!-- Subtle Floating Feedback Toast -->
-  <div id="stealth-toast" class="fixed top-32 left-1/2 -translate-x-1/2 z-40 px-3.5 py-1.5 rounded-full bg-slate-800/90 text-white text-xs font-bold shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 whitespace-nowrap">
+  <div id="stealth-toast" class="fixed top-36 left-1/2 -translate-x-1/2 z-40 px-3.5 py-1.5 rounded-full bg-slate-800/90 text-white text-xs font-bold shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 whitespace-nowrap">
     所持数を更新しました (+1)
   </div>
 
-  <!-- MAIN CARD CHECKLIST (85 Cards) -->
+  <!-- MAIN CARD CHECKLIST -->
   <main id="card-list-container" class="flex-1 px-3 pt-2.5 space-y-1.5">
     <!-- Populated dynamically -->
   </main>
@@ -325,9 +331,19 @@
 
   <script>
     (() => {
-      const STORAGE_KEY = 'aikatsu_encore_userlist_e2_v1';
+      const STORAGE_KEY = 'aikatsu_encore_userlist_e2_v2';
       // 送信先GAS URL（入力不要・HTML内に直接固定）
       const GAS_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbzjqqM4nLbuXrnQ-aJo9RNzlOG0Fr8bCLibWh-cemu17-QYKT_bGA-njmsqwuKSmgzJ/exec?key=aikatsu_2026_secret';
+
+      // 2弾パラレル対象14種（ローズボンボン4種、トロピカルバスケット4種、ER6種）
+      const E2_PARALLEL_NUMS = new Set([
+        '18',                   // ER エンジェルアリス
+        '40', '41',             // ER スノープリンセス、ソウルマリオネット
+        '42', '43', '44', '45', // ローズボンボン4種
+        '64', '65',             // ER ローズガラスプリンセス、羽衣プリンセス
+        '66', '67', '68', '69', // トロピカルバスケット4種
+        '85'                    // ER クララキャロル
+      ]);
 
       const RARITY_BADGE = {
         PR: 'bg-gradient-to-r from-pink-500 to-rose-500 text-white border-pink-400',
@@ -435,7 +451,8 @@
 
         return rawList.map(item => ({
           ...item,
-          id: `E2-${item.num}`
+          id: `E2-${item.num}`,
+          hasParallel: E2_PARALLEL_NUMS.has(item.num)
         }));
       }
 
@@ -531,7 +548,8 @@
 
         return rawList.map(item => ({
           ...item,
-          id: `E1-${item.num}`
+          id: `E1-${item.num}`,
+          hasParallel: item.rarity === 'PR' || item.rarity === 'ER'
         }));
       }
 
@@ -542,6 +560,7 @@
         currentFolderId: 'folder_1',
         cards: getEncore2CardMaster(),
         ownedCounts: {},
+        parallelOwnedCounts: {},
         folders: {
           folder_1: {
             id: 'folder_1',
@@ -570,6 +589,7 @@
             const parsed = JSON.parse(raw);
             if (parsed && parsed.folders && Array.isArray(parsed.cards) && parsed.cards.length === 85) {
               state = { ...state, ...parsed };
+              if (!state.parallelOwnedCounts) state.parallelOwnedCounts = {};
             }
           }
         } catch (e) {
@@ -620,11 +640,17 @@
         document.getElementById('app-main-title').textContent = state.seriesTitle;
         document.getElementById('btn-quick-series').textContent = `${state.seriesPrefix}弾`;
 
-        const totalCards = state.cards.length;
-        const ownedTypes = state.cards.filter(c => (state.ownedCounts[c.id] || 0) > 0).length;
-        const pct = totalCards > 0 ? Math.round((ownedTypes / totalCards) * 100) : 0;
+        const normalTotal = state.cards.length;
+        const parallelCards = state.cards.filter(c => c.hasParallel);
+        const totalSpecies = normalTotal + parallelCards.length; // 85 + 14 = 99種
 
-        document.getElementById('comp-text').textContent = `所持: ${ownedTypes} / ${totalCards}種`;
+        const ownedNormal = state.cards.filter(c => (state.ownedCounts[c.id] || 0) > 0).length;
+        const ownedParallel = parallelCards.filter(c => (state.parallelOwnedCounts[c.id] || 0) > 0).length;
+        const ownedTotal = ownedNormal + ownedParallel;
+
+        const pct = totalSpecies > 0 ? Math.round((ownedTotal / totalSpecies) * 100) : 0;
+
+        document.getElementById('comp-text').textContent = `所持: ${ownedTotal}/${totalSpecies}種 (PAR ${ownedParallel}/${parallelCards.length})`;
         document.getElementById('comp-percent').textContent = `コンプ率 ${pct}%`;
         document.getElementById('comp-progress-bar').style.width = `${pct}%`;
       }
@@ -634,6 +660,7 @@
         const q = ui.searchQuery.trim().toLowerCase();
 
         const filtered = state.cards.filter(card => {
+          if (ui.isParallel && !card.hasParallel) return false;
           if (ui.rarityFilter !== 'ALL' && card.rarity !== ui.rarityFilter) return false;
           if (ui.typeFilter !== 'ALL' && card.type !== ui.typeFilter) return false;
           if (q) {
@@ -653,13 +680,34 @@
         }
 
         container.innerHTML = filtered.map(card => {
-          const count = state.ownedCounts[card.id] || 0;
+          const normCount = state.ownedCounts[card.id] || 0;
+          const parCount = state.parallelOwnedCounts[card.id] || 0;
           const badgeClass = RARITY_BADGE[card.rarity] || RARITY_BADGE.N;
           const typeClass = TYPE_BADGE[card.type] || 'bg-slate-50 text-slate-600 border-slate-200';
-          const isOwned = count > 0;
+          const isOwned = normCount > 0 || parCount > 0;
+
+          const parTargetTag = card.hasParallel
+            ? `<span class="px-1.5 py-0.2 rounded text-[9px] font-black bg-amber-100 text-amber-800 border border-amber-300">PAR有</span>`
+            : '';
+
+          let statusHtml = '';
+          if (ui.isParallel) {
+            statusHtml = `
+              <span class="px-2.5 py-1 rounded-full text-xs font-extrabold ${parCount > 0 ? 'bg-gradient-to-r from-amber-400 to-pink-500 text-white shadow-2xs' : 'bg-amber-50 text-amber-700 border border-amber-200'}">
+                ${parCount > 0 ? `PAR ${parCount}` : 'PAR未所持'}
+              </span>`;
+          } else {
+            statusHtml = `
+              <div class="flex flex-col items-end gap-0.5">
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold ${normCount > 0 ? 'bg-pink-50 text-pink-600 border border-pink-200' : 'bg-slate-50 text-slate-400 border border-slate-200'}">
+                  ${normCount > 0 ? `通常 ${normCount}` : '未所持'}
+                </span>
+                ${parCount > 0 ? `<span class="px-2 py-0.2 rounded-full text-[10px] font-black bg-amber-100 text-amber-800 border border-amber-300">PAR ${parCount}</span>` : ''}
+              </div>`;
+          }
 
           return `
-            <div data-card-id="${card.id}" class="card-item-row flex items-center justify-between gap-2 px-3 py-2.5 rounded-2xl bg-white border ${isOwned ? 'border-pink-200 shadow-[0_2px_8px_rgba(236,72,153,0.05)]' : 'border-slate-100'} active:scale-[0.99] transition cursor-pointer">
+            <div data-card-id="${card.id}" class="card-item-row flex items-center justify-between gap-2 px-3 py-2.5 rounded-2xl bg-white border ${ui.isParallel ? 'border-amber-200' : (isOwned ? 'border-pink-200 shadow-[0_2px_8px_rgba(236,72,153,0.05)]' : 'border-slate-100')} active:scale-[0.99] transition cursor-pointer">
               <div class="flex items-center gap-2.5 min-w-0">
                 <div class="flex flex-col items-center justify-center w-14 shrink-0">
                   <span class="text-[11px] font-mono font-extrabold text-slate-600">${card.id}</span>
@@ -669,15 +717,14 @@
                 </div>
                 <div class="min-w-0">
                   <div class="text-xs font-bold text-slate-800 leading-snug break-words">${escapeHtml(card.name)}</div>
-                  <div class="mt-0.5 flex items-center gap-1">
+                  <div class="mt-0.5 flex items-center gap-1 flex-wrap">
                     <span class="px-1.5 py-0.2 rounded text-[9px] font-bold border ${typeClass}">${card.type}</span>
+                    ${parTargetTag}
                   </div>
                 </div>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
-                <span class="px-2.5 py-1 rounded-full text-xs font-extrabold ${isOwned ? 'bg-pink-50 text-pink-600 border border-pink-200' : 'bg-slate-50 text-slate-400 border border-slate-200'}">
-                  ${isOwned ? `所持 ${count}` : '未所持'}
-                </span>
+                ${statusHtml}
               </div>
             </div>
           `;
@@ -724,10 +771,17 @@
 
         const folder = getCurrentFolder();
         const activeBlock = getActiveBlock();
-        const prevOwned = state.ownedCounts[cardId] || 0;
-        const variant = ui.isParallel ? 'parallel' : 'normal';
+        const isPar = ui.isParallel && card.hasParallel;
+        const variant = isPar ? 'parallel' : 'normal';
 
-        state.ownedCounts[cardId] = prevOwned + 1;
+        const prevNorm = state.ownedCounts[cardId] || 0;
+        const prevPar = state.parallelOwnedCounts[cardId] || 0;
+
+        if (isPar) {
+          state.parallelOwnedCounts[cardId] = prevPar + 1;
+        } else {
+          state.ownedCounts[cardId] = prevNorm + 1;
+        }
 
         const seqInBlock = activeBlock.items.length + 1;
         activeBlock.items.push({
@@ -746,7 +800,9 @@
           folderId: folder.id,
           blockId: activeBlock.blockId,
           cardId,
-          prevOwned
+          variant,
+          prevNorm,
+          prevPar
         });
         if (ui.undoStack.length > 50) ui.undoStack.shift();
 
@@ -775,13 +831,18 @@
         ui.isParallel = isPar;
         const btnNorm = document.getElementById('btn-variant-normal');
         const btnPar = document.getElementById('btn-variant-parallel');
+        const banner = document.getElementById('parallel-mode-banner');
+
         if (isPar) {
           btnNorm.className = 'px-2 py-1 rounded-lg text-slate-500 text-[11px] font-bold transition';
           btnPar.className = 'px-2 py-1 rounded-lg bg-gradient-to-r from-amber-400 to-pink-500 text-white shadow-2xs text-[11px] font-extrabold transition';
+          banner.classList.remove('hidden');
         } else {
           btnNorm.className = 'px-2 py-1 rounded-lg bg-white text-slate-800 shadow-2xs text-[11px] font-extrabold transition';
           btnPar.className = 'px-2 py-1 rounded-lg text-slate-500 text-[11px] font-bold transition';
+          banner.classList.add('hidden');
         }
+        renderCardList();
       }
 
       function startNewBlock() {
@@ -827,10 +888,18 @@
           if (targetBlock && targetBlock.items.length > 0) {
             targetBlock.items.pop();
           }
-          if (last.prevOwned > 0) {
-            state.ownedCounts[last.cardId] = last.prevOwned;
+          if (last.variant === 'parallel') {
+            if (last.prevPar > 0) {
+              state.parallelOwnedCounts[last.cardId] = last.prevPar;
+            } else {
+              delete state.parallelOwnedCounts[last.cardId];
+            }
           } else {
-            delete state.ownedCounts[last.cardId];
+            if (last.prevNorm > 0) {
+              state.ownedCounts[last.cardId] = last.prevNorm;
+            } else {
+              delete state.ownedCounts[last.cardId];
+            }
           }
           showStealthToast(`${last.cardId} の記録を取り消しました`);
         } else if (last.type === 'NEW_BLOCK') {
@@ -903,6 +972,9 @@
               ${['PR', 'ER', 'R', 'N'].map(r => `<option value="${r}" ${c.rarity === r ? 'selected' : ''}>${r}</option>`).join('')}
             </select>
             <input data-edit-name="${idx}" type="text" value="${escapeHtml(c.name)}" class="flex-1 min-w-0 bg-white border border-slate-200 rounded-lg px-2 py-1 text-xs font-medium text-slate-800" />
+            <label class="flex items-center gap-0.5 text-[10px] font-bold text-amber-700 shrink-0">
+              <input data-edit-par="${idx}" type="checkbox" ${c.hasParallel ? 'checked' : ''} />PAR
+            </label>
           </div>
         `).join('');
       }
@@ -952,6 +1024,7 @@
           activeFolderId: folder.id,
           activeFolderName: folder.name,
           ownedCounts: state.ownedCounts,
+          parallelOwnedCounts: state.parallelOwnedCounts,
           folders: state.folders
         };
 
@@ -1077,6 +1150,7 @@
         // Normal / Parallel Variant Buttons
         document.getElementById('btn-variant-normal').addEventListener('click', () => setParallelMode(false));
         document.getElementById('btn-variant-parallel').addEventListener('click', () => setParallelMode(!ui.isParallel));
+        document.getElementById('btn-exit-parallel').addEventListener('click', () => setParallelMode(false));
 
         // Search Input & Clear
         const searchInput = document.getElementById('search-input');
@@ -1288,6 +1362,13 @@
             const idx = Number(e.target.dataset.editName);
             state.cards[idx].name = e.target.value.trim() || state.cards[idx].name;
             saveState();
+            renderCardList();
+          }
+          if (e.target.dataset.editPar !== undefined) {
+            const idx = Number(e.target.dataset.editPar);
+            state.cards[idx].hasParallel = e.target.checked;
+            saveState();
+            renderCollectionStats();
             renderCardList();
           }
         });
