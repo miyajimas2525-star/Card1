@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>アイカツ！アンコール1弾 カードリスト管理</title>
+  <title>アイカツ！アンコール2弾 カードリスト管理</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -74,7 +74,7 @@
           </svg>
         </div>
         <div class="min-w-0">
-          <h1 id="app-main-title" class="text-[13px] font-black tracking-tight text-slate-800 truncate">アイカツ！アンコール1弾 カードリスト</h1>
+          <h1 id="app-main-title" class="text-[13px] font-black tracking-tight text-slate-800 truncate">アイカツ！アンコール2弾 カードリスト</h1>
           <div class="flex items-center gap-2 text-[11px] text-aikatsu-muted font-medium">
             <span id="comp-text">所持: 0 / 85種</span>
             <span class="text-pink-500 font-bold" id="comp-percent">コンプ率 0%</span>
@@ -85,7 +85,7 @@
       <!-- Series Quick Pill + Gear Settings -->
       <div class="flex items-center gap-1.5 shrink-0">
         <button id="btn-quick-series" class="px-2 py-1 rounded-lg bg-pink-50 border border-pink-200 text-pink-600 text-[11px] font-black active:scale-95 transition">
-          E1弾
+          E2弾
         </button>
         <button id="btn-open-manager" aria-label="設定・履歴・ドライブ連携" class="relative w-8 h-8 rounded-xl bg-slate-50 border border-slate-200 text-slate-600 flex items-center justify-center active:scale-95 transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -197,7 +197,7 @@
     <div class="bg-white/95 backdrop-blur-md border-t border-pink-200 px-3 py-2 flex items-center justify-between gap-1.5 shadow-[0_-4px_12px_rgba(236,72,153,0.06)]">
       <button id="status-bar-trigger" class="flex-1 min-w-0 text-left px-2 py-1 rounded-xl hover:bg-pink-50/60 active:bg-pink-100/60 transition">
         <div class="flex items-center gap-1.5">
-          <span class="px-1.5 py-0.5 rounded bg-pink-100 text-pink-700 text-[10px] font-extrabold truncate max-w-[96px]" id="bar-folder-name">マイフォルダ1</span>
+          <span class="px-1.5 py-0.5 rounded bg-pink-100 text-pink-700 text-[10px] font-extrabold truncate max-w-[96px]" id="bar-folder-name">アイカツアンコール2</span>
           <span class="text-[10px] text-slate-400 font-bold" id="bar-total-count">計0枚</span>
         </div>
         <div class="text-xs font-black text-sky-700 mt-0.5 truncate" id="bar-block-label">
@@ -246,7 +246,7 @@
       <div id="mview-logs" class="flex-1 overflow-y-auto p-3 space-y-2.5">
         <div class="flex items-center justify-between bg-slate-50 p-2 rounded-xl border border-slate-200/70">
           <div class="text-xs font-bold text-slate-600 truncate">
-            フォルダ: <span id="log-view-label" class="text-pink-600">マイフォルダ1</span>
+            フォルダ: <span id="log-view-label" class="text-pink-600">アイカツアンコール2</span>
           </div>
           <button id="btn-modal-undo" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 text-[11px] font-bold active:scale-95 shrink-0">直前取消</button>
         </div>
@@ -293,11 +293,11 @@
       <!-- SUB-VIEW C: SERIES SWITCHER & CARD MASTER EDITOR -->
       <div id="mview-cards" class="hidden flex-1 overflow-y-auto p-3 space-y-3">
         <div class="p-3 rounded-xl bg-pink-50/70 border border-pink-200 space-y-2">
-          <div class="text-xs font-black text-pink-900">弾データ・番号プレフィックス切替</div>
-          <p class="text-[11px] text-pink-800">2弾稼働時はカード番号（E1- → E2-）と表示タイトルを一括切り替えできます。</p>
+          <div class="text-xs font-black text-pink-900">弾データ・リスト一括切替</div>
+          <p class="text-[11px] text-pink-800">アンコール2弾（標準）とアンコール1弾のカードリストを切り替えられます。</p>
           <div class="grid grid-cols-2 gap-2">
-            <button id="btn-switch-encore1" class="py-2 rounded-xl bg-white border border-pink-300 text-xs font-extrabold text-pink-700 active:scale-95">アンコール1弾 (E1)</button>
             <button id="btn-switch-encore2" class="py-2 rounded-xl bg-pink-500 text-white text-xs font-extrabold active:scale-95">アンコール2弾 (E2)</button>
+            <button id="btn-switch-encore1" class="py-2 rounded-xl bg-white border border-pink-300 text-xs font-extrabold text-pink-700 active:scale-95">アンコール1弾 (E1)</button>
           </div>
         </div>
 
@@ -325,7 +325,7 @@
 
   <script>
     (() => {
-      const STORAGE_KEY = 'aikatsu_encore_userlist_v2';
+      const STORAGE_KEY = 'aikatsu_encore_userlist_e2_v1';
       // 送信先GAS URL（入力不要・HTML内に直接固定）
       const GAS_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbzjqqM4nLbuXrnQ-aJo9RNzlOG0Fr8bCLibWh-cemu17-QYKT_bGA-njmsqwuKSmgzJ/exec?key=aikatsu_2026_secret';
 
@@ -343,8 +343,104 @@
         'ポップ': 'bg-amber-50 text-amber-700 border-amber-200'
       };
 
-      // User-specified Aikatsu Encore Series 1 Card List (E1-01 to E1-85)
-      function getUserCardMaster(prefix = 'E1') {
+      // Aikatsu Encore Series 2 Card List (E2-01 to E2-85)
+      function getEncore2CardMaster() {
+        const rawList = [
+          { num: '01', rarity: 'PR', type: 'キュート', name: 'たまごっちスカイトップス' },
+          { num: '02', rarity: 'PR', type: 'キュート', name: 'たまごっちスカイスカート' },
+          { num: '03', rarity: 'PR', type: 'キュート', name: 'たまごっちスカイサンダル' },
+          { num: '04', rarity: 'R', type: 'キュート', name: 'スイートレストランシャツ' },
+          { num: '05', rarity: 'R', type: 'キュート', name: 'スイートレストランスカート' },
+          { num: '06', rarity: 'R', type: 'キュート', name: 'スイートレストランシューズ' },
+          { num: '07', rarity: 'R', type: 'キュート', name: 'スイートレストランリボン' },
+          { num: '08', rarity: 'R', type: 'キュート', name: 'エンジェリースタートップス' },
+          { num: '09', rarity: 'R', type: 'キュート', name: 'エンジェリースタースカート' },
+          { num: '10', rarity: 'R', type: 'キュート', name: 'エンジェリースターパンプス' },
+          { num: '11', rarity: 'R', type: 'キュート', name: 'レジェンダリーチェックセットアップ' },
+          { num: '12', rarity: 'R', type: 'キュート', name: 'レジェンダリーチェックローファー' },
+          { num: '13', rarity: 'N', type: 'キュート', name: 'ラベンダーティアードワンピース' },
+          { num: '14', rarity: 'N', type: 'キュート', name: 'ラベンダーリボンウェッジソール' },
+          { num: '15', rarity: 'N', type: 'キュート', name: 'ピンクパレードベスト' },
+          { num: '16', rarity: 'N', type: 'キュート', name: 'ピンクパレードスカート' },
+          { num: '17', rarity: 'N', type: 'キュート', name: 'ピンクパレードショートブーツ' },
+          { num: '18', rarity: 'ER', type: 'キュート', name: 'エンジェルアリス' },
+          { num: '19', rarity: 'PR', type: 'クール', name: 'たまごっちウォーターワンピース' },
+          { num: '20', rarity: 'PR', type: 'クール', name: 'たまごっちウォーターパンプス' },
+          { num: '21', rarity: 'R', type: 'クール', name: 'パイロットガールジャケット' },
+          { num: '22', rarity: 'R', type: 'クール', name: 'パイロットガールスカート' },
+          { num: '23', rarity: 'R', type: 'クール', name: 'パイロットガールブーツ' },
+          { num: '24', rarity: 'R', type: 'クール', name: 'パイロットガールアクセサリー' },
+          { num: '25', rarity: 'R', type: 'クール', name: 'ゴシックスタートップス' },
+          { num: '26', rarity: 'R', type: 'クール', name: 'ゴシックスターフリルスカート' },
+          { num: '27', rarity: 'R', type: 'クール', name: 'ゴシックスターシューズ' },
+          { num: '28', rarity: 'R', type: 'クール', name: 'ダンススタートップス' },
+          { num: '29', rarity: 'R', type: 'クール', name: 'ダンススターショーパン' },
+          { num: '30', rarity: 'R', type: 'クール', name: 'ダンススターブーツ' },
+          { num: '31', rarity: 'N', type: 'クール', name: 'ホワイトサイバーノースリーブ' },
+          { num: '32', rarity: 'N', type: 'クール', name: 'サイバーホットミニ' },
+          { num: '33', rarity: 'N', type: 'クール', name: 'クロスベルトシューズ' },
+          { num: '34', rarity: 'N', type: 'クール', name: 'テクノ風ジャージ' },
+          { num: '35', rarity: 'N', type: 'クール', name: 'サイバープリーツスカート' },
+          { num: '36', rarity: 'N', type: 'クール', name: 'サイバーラバーブーツ' },
+          { num: '37', rarity: 'N', type: 'クール', name: 'ブルーパレードトップス' },
+          { num: '38', rarity: 'N', type: 'クール', name: 'ブルーパレードスカート' },
+          { num: '39', rarity: 'N', type: 'クール', name: 'ブルーパレードブーツ' },
+          { num: '40', rarity: 'ER', type: 'クール', name: 'スノープリンセスコーデ' },
+          { num: '41', rarity: 'ER', type: 'クール', name: 'ソウルマリオネットコーデ' },
+          { num: '42', rarity: 'PR', type: 'セクシー', name: 'ローズボンボントップス' },
+          { num: '43', rarity: 'PR', type: 'セクシー', name: 'ローズボンボンスカート' },
+          { num: '44', rarity: 'PR', type: 'セクシー', name: 'ローズボンボンブーツ' },
+          { num: '45', rarity: 'PR', type: 'セクシー', name: 'ローズボンボンヘアコサージュ' },
+          { num: '46', rarity: 'PR', type: 'セクシー', name: 'たまごっちプラネッツワンショルダー' },
+          { num: '47', rarity: 'PR', type: 'セクシー', name: 'たまごっちプラネッツスカート' },
+          { num: '48', rarity: 'PR', type: 'セクシー', name: 'たまごっちプラネッツサンダル' },
+          { num: '49', rarity: 'R', type: 'セクシー', name: 'グリッターバイオレットコルセット' },
+          { num: '50', rarity: 'R', type: 'セクシー', name: 'グリッターバイオレットスカート' },
+          { num: '51', rarity: 'R', type: 'セクシー', name: 'グリッターバイオレットサンダル' },
+          { num: '52', rarity: 'R', type: 'セクシー', name: 'サングリアスタートップス' },
+          { num: '53', rarity: 'R', type: 'セクシー', name: 'サングリアスタースカート' },
+          { num: '54', rarity: 'R', type: 'セクシー', name: 'サングリアスターブーツ' },
+          { num: '55', rarity: 'N', type: 'セクシー', name: 'ルージュベアトップ' },
+          { num: '56', rarity: 'N', type: 'セクシー', name: 'ボルドーひらミニスカート' },
+          { num: '57', rarity: 'N', type: 'セクシー', name: 'スタッズつきブーティ' },
+          { num: '58', rarity: 'N', type: 'セクシー', name: 'ジングルへのラブリーサンタスカート' },
+          { num: '59', rarity: 'N', type: 'セクシー', name: 'ジングルへのラブリーサンタブーツ' },
+          { num: '60', rarity: 'N', type: 'セクシー', name: 'ジングルへのラブリーサンタ帽' },
+          { num: '61', rarity: 'N', type: 'セクシー', name: 'パッションパレードトップス' },
+          { num: '62', rarity: 'N', type: 'セクシー', name: 'パッションパレードスカート' },
+          { num: '63', rarity: 'N', type: 'セクシー', name: 'パッションパレードニーハイブーツ' },
+          { num: '64', rarity: 'ER', type: 'セクシー', name: 'ローズガラスプリンセスコーデ' },
+          { num: '65', rarity: 'ER', type: 'セクシー', name: '羽衣プリンセスコーデ' },
+          { num: '66', rarity: 'PR', type: 'ポップ', name: 'トロピカルバスケットワンショルダー' },
+          { num: '67', rarity: 'PR', type: 'ポップ', name: 'トロピカルバスケットスカート' },
+          { num: '68', rarity: 'PR', type: 'ポップ', name: 'トロピカルバスケットシューズ' },
+          { num: '69', rarity: 'PR', type: 'ポップ', name: 'トロピカルバスケットカチューシャ' },
+          { num: '70', rarity: 'PR', type: 'ポップ', name: 'たまごっちランドワンピース' },
+          { num: '71', rarity: 'PR', type: 'ポップ', name: 'たまごっちランドブーツ' },
+          { num: '72', rarity: 'PR', type: 'ポップ', name: 'たまごっちパラダイスカチューシャ' },
+          { num: '73', rarity: 'R', type: 'ポップ', name: 'ハッピーファンキーベスト' },
+          { num: '74', rarity: 'R', type: 'ポップ', name: 'ハッピーファンキースカート' },
+          { num: '75', rarity: 'R', type: 'ポップ', name: 'ハッピーファンキーブーツ' },
+          { num: '76', rarity: 'R', type: 'ポップ', name: 'ヴィヴィットスタートップス' },
+          { num: '77', rarity: 'R', type: 'ポップ', name: 'ヴィヴィットスタースカート' },
+          { num: '78', rarity: 'R', type: 'ポップ', name: 'ヴィヴィットスターサンダル' },
+          { num: '79', rarity: 'N', type: 'ポップ', name: 'イエローステージボレロ' },
+          { num: '80', rarity: 'N', type: 'ポップ', name: 'イエローステージスカート' },
+          { num: '81', rarity: 'N', type: 'ポップ', name: 'イエローステージパンプス' },
+          { num: '82', rarity: 'N', type: 'ポップ', name: 'イエローパレードショートベスト' },
+          { num: '83', rarity: 'N', type: 'ポップ', name: 'イエローパレードスカート' },
+          { num: '84', rarity: 'N', type: 'ポップ', name: 'イエローパレードスニーカー' },
+          { num: '85', rarity: 'ER', type: 'ポップ', name: 'クララキャロルコーデ' }
+        ];
+
+        return rawList.map(item => ({
+          ...item,
+          id: `E2-${item.num}`
+        }));
+      }
+
+      // Aikatsu Encore Series 1 Card List (E1-01 to E1-85) for quick series switching
+      function getEncore1CardMaster() {
         const rawList = [
           { num: '01', rarity: 'PR', type: 'キュート', name: 'オーロラキスキャミソール' },
           { num: '02', rarity: 'PR', type: 'キュート', name: 'オーロラキスドレープスカート' },
@@ -435,21 +531,21 @@
 
         return rawList.map(item => ({
           ...item,
-          id: `${prefix}-${item.num}`
+          id: `E1-${item.num}`
         }));
       }
 
       let state = {
-        seriesTitle: 'アイカツ！アンコール1弾 カードリスト',
-        seriesPrefix: 'E1',
+        seriesTitle: 'アイカツ！アンコール2弾 カードリスト',
+        seriesPrefix: 'E2',
         lastSyncedAt: '',
         currentFolderId: 'folder_1',
-        cards: getUserCardMaster('E1'),
+        cards: getEncore2CardMaster(),
         ownedCounts: {},
         folders: {
           folder_1: {
             id: 'folder_1',
-            name: 'アイカツアンコール1',
+            name: 'アイカツアンコール2',
             blocks: [
               { blockId: 1, startedAt: new Date().toISOString(), items: [] }
             ]
@@ -930,15 +1026,19 @@
 
       function switchSeries(prefix) {
         state.seriesPrefix = prefix;
-        state.seriesTitle = prefix === 'E2'
-          ? 'アイカツ！アンコール2弾 カードリスト'
-          : 'アイカツ！アンコール1弾 カードリスト';
-        state.cards.forEach(c => {
-          c.id = `${prefix}-${c.num}`;
-        });
+        if (prefix === 'E2') {
+          state.seriesTitle = 'アイカツ！アンコール2弾 カードリスト';
+          state.cards = getEncore2CardMaster();
+        } else {
+          state.seriesTitle = 'アイカツ！アンコール1弾 カードリスト';
+          state.cards = getEncore1CardMaster();
+        }
         saveState();
         renderCollectionStats();
         renderCardList();
+        if (document.getElementById('modal-manager').classList.contains('flex')) {
+          renderCardEditorModal();
+        }
         showStealthToast(`${prefix}弾モードに切り替えました`);
       }
 
@@ -971,7 +1071,7 @@
 
         // Quick Series Toggle Pill in Header
         document.getElementById('btn-quick-series').addEventListener('click', () => {
-          switchSeries(state.seriesPrefix === 'E1' ? 'E2' : 'E1');
+          switchSeries(state.seriesPrefix === 'E2' ? 'E1' : 'E2');
         });
 
         // Normal / Parallel Variant Buttons
